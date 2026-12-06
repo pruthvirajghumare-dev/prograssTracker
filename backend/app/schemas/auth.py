@@ -37,7 +37,9 @@ class RegisterRequest(BaseModel):
 
         digits = value.lstrip("+")
         if not 10 <= len(digits) <= 15:
-            raise ValueError("Mobile number must contain 10 to 15 digits")
+            raise ValueError(
+                "Mobile number must contain 10 to 15 digits"
+            )
 
         return value
 
@@ -51,6 +53,12 @@ class RegisterRequest(BaseModel):
 class OTPVerifyRequest(BaseModel):
     user_id: int = Field(gt=0)
     otp: str = Field(pattern=r"^[0-9]{6}$")
+    verification_type: Literal["email", "sms"]
+    purpose: Literal["registration", "password_reset"]
+
+
+class OTPResendRequest(BaseModel):
+    user_id: int = Field(gt=0)
     verification_type: Literal["email", "sms"]
     purpose: Literal["registration", "password_reset"]
 
@@ -77,3 +85,9 @@ class ResetPasswordRequest(BaseModel):
         if self.new_password != self.confirm_password:
             raise ValueError("Passwords do not match")
         return self
+
+class RefreshTokenRequest(BaseModel):
+    refresh_token: str = Field(
+        min_length=1,
+        max_length=2048,
+    )

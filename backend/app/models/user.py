@@ -22,6 +22,12 @@ class User(Base):
         autoincrement=True,
     )
 
+    token_version = Column(
+        Integer,
+        nullable=False,
+        server_default=text("0"),
+    )
+
     full_name = Column(
         String(100),
         nullable=False,

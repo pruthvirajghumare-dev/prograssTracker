@@ -1,3 +1,4 @@
+from argon2 import PasswordHasher
 from datetime import datetime, timedelta
 
 from sqlalchemy import or_, select, update
@@ -112,6 +113,7 @@ def verify_stored_otp(
     verification_type: str,
     purpose: str,
     otp: str,
+    commit_on_success: bool = True,
 ) -> bool:
 
     if verification_type not in ("email", "sms"):
@@ -164,8 +166,47 @@ def verify_stored_otp(
         otp_record.is_used = 1
         otp_record.verified_at = now
 
-        db.commit()
+        if commit_on_success:
+            db.commit()
         return True
+
+    except Exception:
+        db.rollback()
+        raise
+
+def invalidate_issued_otp(
+    db: Session,
+    user_id: int,
+    verification_type: str,
+    purpose: str,
+    otp: str,
+) -> bool:
+    """Invalidate the exact issued OTP using Argon2 verification."""
+
+    try:
+        records = db.execute(
+            select(OTPVerification)
+            .where(
+                OTPVerification.user_id == user_id,
+                OTPVerification.verification_type == verification_type,
+                OTPVerification.purpose == purpose,
+                OTPVerification.is_used == 0,
+            )
+            .order_by(OTPVerification.otp_id.desc())
+        ).scalars().all()
+
+        for record in records:
+            try:
+                matches = verify_otp(otp, record.otp_hash)
+            except Exception:
+                matches = False
+
+            if matches:
+                record.is_used = 1
+                db.commit()
+                return True
+
+        raise ValueError("Issued OTP not found")
 
     except Exception:
         db.rollback()

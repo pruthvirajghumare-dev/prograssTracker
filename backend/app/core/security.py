@@ -1,5 +1,6 @@
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, Optional
+from uuid import uuid4
 
 import jwt
 from jwt.exceptions import InvalidTokenError
@@ -27,12 +28,13 @@ def verify_password(
 
 
 # JWT Token Generation
-def create_access_token(subject: str) -> str:
+def create_access_token(subject: str, token_version: int) -> str:
     now = datetime.now(timezone.utc)
 
     payload = {
         "sub": subject,
         "type": "access",
+        "ver": token_version,
         "iat": now,
         "exp": now + timedelta(
             minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES
@@ -52,6 +54,7 @@ def create_refresh_token(subject: str) -> str:
     payload = {
         "sub": subject,
         "type": "refresh",
+        "jti": uuid4().hex,
         "iat": now,
         "exp": now + timedelta(
             days=settings.REFRESH_TOKEN_EXPIRE_DAYS
@@ -76,6 +79,9 @@ def verify_token(
             token,
             settings.JWT_SECRET_KEY,
             algorithms=[settings.JWT_ALGORITHM],
+            options={
+                "require": ["exp", "iat", "sub", "type"],
+            },
         )
 
         if payload.get("type") != expected_type:

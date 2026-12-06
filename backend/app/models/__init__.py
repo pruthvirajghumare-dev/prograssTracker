@@ -14,6 +14,7 @@ from app.models.focus_session import FocusSession
 from app.models.journal_entry import JournalEntry
 from app.models.notification import Notification
 from app.models.user_setting import UserSetting
+from app.models.refresh_token import RefreshToken
 
 
 __all__ = [
@@ -33,4 +34,7 @@ __all__ = [
     "JournalEntry",
     "Notification",
     "UserSetting",
+    "RefreshToken",
+    "LoginAttempt",
 ]
+from app.models.login_attempt import LoginAttempt
