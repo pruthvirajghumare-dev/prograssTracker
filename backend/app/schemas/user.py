@@ -30,6 +30,15 @@ class UserProfileUpdateRequest(BaseModel):
                 raise ValueError("Full name cannot be empty.")
         return value
 
+    @field_validator("profile_photo")
+    @classmethod
+    def validate_profile_photo(cls, value):
+        if value is not None:
+            value = value.strip()
+            if not value:
+                return None
+        return value
+
 
 class UserProfileResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)

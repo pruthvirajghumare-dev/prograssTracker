@@ -1,4 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app.api.dependencies import get_current_user
@@ -49,10 +50,19 @@ def update_my_profile(
             detail="Full name cannot be null.",
         )
 
-    for field, value in update_data.items():
-        setattr(current_user, field, value)
+    try:
+        for field, value in update_data.items():
+            setattr(current_user, field, value)
 
-    db.commit()
-    db.refresh(current_user)
+        db.flush()
+        db.refresh(current_user)
+        db.commit()
 
-    return current_user
+        return current_user
+
+    except SQLAlchemyError as exc:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Profile update could not be completed.",
+        ) from exc
