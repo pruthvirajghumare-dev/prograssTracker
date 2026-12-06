@@ -420,18 +420,43 @@ Users must be able to organize tasks by:
 
 ## 6.8 Recurring Tasks
 
-The system must support automatically repeating tasks.
+The system must support automatically repeating tasks based on configurable recurrence rules.
 
-Repeat options:
+### 6.8.1 Recurrence Types
 
-- Daily.
-- Weekly.
-- Monthly.
-- Custom Days.
+The system must support the following recurrence types:
 
-When a recurring task is completed, the next scheduled occurrence should be generated according to its repeat settings.
+- **Daily:** Repeat the task every day.
+- **Weekly:** Allow users to select one or more weekdays (Monday to Sunday). The task repeats on the selected days.
+- **Monthly:** Repeat the task on the same calendar day of each month. If that day does not exist in a particular month, use the last valid day of that month. The original scheduled day must remain the recurrence reference.
+- **Custom:** Allow users to specify an interval in days (for example, every 2 days, every 5 days, or every 10 days).
 
-Previous task completion history must be preserved.
+### 6.8.2 Recurrence Configuration
+
+Users must be able to configure:
+
+- Recurrence type.
+- Repeat interval, where applicable.
+- Selected weekdays for weekly recurrence.
+- Recurrence start date.
+- Optional recurrence end date.
+
+The repeat interval must be a positive integer.
+
+### 6.8.3 Recurrence Processing
+
+- When a recurring task is completed, the system must record its completion and calculate the next occurrence according to its recurrence settings.
+- The next scheduled occurrence must be generated automatically.
+- Recurrence processing must not create duplicate occurrences when the same task is completed concurrently.
+- If an end date is configured, no occurrence may be scheduled beyond that date.
+- Inactive recurrence rules must not generate future occurrences.
+
+### 6.8.4 Task Completion History
+
+- Previous completion records must be preserved.
+- Each occurrence must retain its scheduled date and actual completion date.
+- Skipped occurrences must also be recorded.
+- Updating or deactivating a recurrence rule must not erase existing completion history.
 
 ## 6.9 Search and Filters
 

@@ -16,6 +16,7 @@ from app.core.security import (
 from app.models.otp_verification import OTPVerification
 from app.models.user import User
 from app.models.refresh_token import RefreshToken
+from app.services.task_category_service import create_default_categories
 from app.schemas.auth import (
     RegisterRequest,
     LoginRequest,
@@ -71,6 +72,11 @@ def register_user(
 
         db.add(user)
         db.flush()
+
+        create_default_categories(
+            db=db,
+            user_id=user.user_id,
+        )
 
         email_otp = generate_otp()
         sms_otp = generate_otp()
