@@ -1,0 +1,33 @@
+# Environment and secrets
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+
+# Python generated files
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+
+# IDE and OS files
+.vscode/
+.idea/
+.DS_Store
+
+# Local backups and patch backups
+backend/backups/
+backend/.patch_backups/
+backend/rate_limit_backup_*/
+
+# Temporary backup files
+*.bak
+*.backup
+*.save
+*.pre_review_backup
+
+# Temporary regression artifacts
+backend/auth_regression_missing_dependencies.txt
+backend/auth_regression_source_bundle.txt
+backend/run_auth_regression_migrations_tmp.py
