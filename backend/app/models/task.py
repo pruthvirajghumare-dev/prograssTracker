@@ -1,6 +1,8 @@
 from sqlalchemy import (
     Column,
     Integer,
+    Date,
+    UniqueConstraint,
     String,
     Text,
     Enum,
@@ -67,6 +69,18 @@ class Task(Base):
         server_default=text("0"),
     )
 
+    recurrence_id = Column(
+        Integer,
+        ForeignKey(
+            "task_recurrence.recurrence_id",
+            name="fk_task_occurrence_recurrence",
+            ondelete="CASCADE",
+        ),
+        nullable=True,
+    )
+
+    occurrence_date = Column(Date, nullable=True)
+
     completed_at = Column(DateTime, nullable=True)
 
     created_at = Column(
@@ -86,4 +100,9 @@ class Task(Base):
         Index("fk_task_category", "category_id"),
         Index("idx_task_user_status", "user_id", "status"),
         Index("idx_task_due_date", "due_date"),
+        UniqueConstraint(
+            "recurrence_id",
+            "occurrence_date",
+            name="uq_task_recurrence_occurrence_date",
+        ),
     )

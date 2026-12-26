@@ -5,6 +5,7 @@ from app.api.v1.endpoints import (
     users,
     task_categories,
     tasks,
+    task_recurrence,
     habits,
     goals,
     calendar,
@@ -30,6 +31,7 @@ api_router.include_router(task_categories.router)
 
 # Tasks
 api_router.include_router(tasks.router)
+api_router.include_router(task_recurrence.router)
 
 # Habits
 api_router.include_router(habits.router)
